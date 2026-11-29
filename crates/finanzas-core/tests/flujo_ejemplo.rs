@@ -1,7 +1,7 @@
 //! Flujo completo con datos inventados: bancos + bróker + Excel en memoria.
 
 use chrono::NaiveDate;
-use finanzas_core::categorize::CAT_TRANSFER_TO_BANK;
+use finanzas_core::categorize::{CAT_TRANSFER_FROM_BANK, CAT_TRANSFER_TO_BANK};
 use finanzas_core::dashboard::{self, TxFilter};
 use finanzas_core::db::Db;
 use finanzas_core::integrations::google::DriveStub;
@@ -33,6 +33,15 @@ fn carga_ejemplo_y_enlaza_traspasos() {
         assert!(b.account_name.contains("Sabadell"));
         assert_eq!(b.amount_cents, -t.amount_cents);
         assert_eq!(b.kind, TxKind::InternalTransfer);
+    }
+
+    // Las retiradas de cajero casan con el banco donde aparece el cargo (aquí Santander).
+    let retiradas = db.query_transactions("WHERE c.name = ?1 AND a.kind = 'cash'", [CAT_TRANSFER_FROM_BANK]).unwrap();
+    assert!(!retiradas.is_empty());
+    for t in &retiradas {
+        let b = db.transaction(t.transfer_link_id.expect("retirada enlazada")).unwrap();
+        assert!(b.account_name.contains("Santander"));
+        assert_eq!(b.amount_cents, -t.amount_cents);
     }
 
     // Revisar: fila sin fecha válida.

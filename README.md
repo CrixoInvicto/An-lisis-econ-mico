@@ -14,7 +14,7 @@ App personal de finanzas: Tauri 2 + React, base de datos SQLite cifrada con SQLC
   - manda a **Revisar** las fechas imposibles (anteriores a 2000 o futuras), sin descartarlas;
   - no deduplica: la identidad de cada fila es su número de fila más un hash del contenido.
 - **Categorización por reglas**: reglas por palabra completa en el concepto, mapeo editable de los grupos del Excel y aprendizaje de las correcciones manuales.
-- **Traspasos de efectivo**: el grupo "Banco" se enlaza con su abono en Sabadell (mismo importe, fecha ± 3 días) para no contarlo dos veces.
+- **Traspasos de efectivo**: un "Banco" negativo se enlaza con su abono en Sabadell y un "Banco" positivo (cajero) con el cargo en el banco que sea (mismo importe, fecha ± 3 días), para no contarlo dos veces.
 - **Dashboard**: gastos, ingresos, ahorro y patrimonio del mes, ingresos frente a gastos en 12 meses, gasto por categoría, evolución del patrimonio y saldos por cuenta.
 - **Objetivos financieros**: importe meta, aportación mensual, % conseguido, proyección, si llega a la fecha meta y aportación necesaria. Incluye la plantilla "Casa" (entrada + gastos de compra).
 - **Datos de ejemplo inventados** para probar la app sin cuentas. No contienen ningún dato real.
@@ -34,7 +34,7 @@ Hasta entonces, los botones de sincronizar responden "no está configurado todav
 Todas son configurables en **Ajustes → Reglas del Excel de efectivo**.
 
 - ✅ Confirmado por Diego: un "Banco" negativo es efectivo ingresado en Banco Sabadell. Es un traspaso interno, no un gasto.
-- [S] Un "Banco" positivo es una retirada de efectivo de Sabadell (cajero), y también cuenta como traspaso interno.
+- ✅ Confirmado: un "Banco" positivo es una retirada de cajero (traspaso interno). El banco se deduce del cargo que case, en cualquier cuenta bancaria.
 - [S] "Cash" es gasto en efectivo sin detalle y va a la categoría "Efectivo sin categorizar", con una sugerencia según el concepto.
 - [S] Si no se encuentra la cabecera (Concepto, Fecha, Importe, Grupo, Notas), se usa ese orden de columnas.
 - [S] El patrimonio es la suma de los movimientos de cada cuenta. La valoración de la cartera de Trade Republic llega en la fase 3.

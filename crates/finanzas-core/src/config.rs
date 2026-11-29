@@ -6,9 +6,10 @@ use serde::{Deserialize, Serialize};
 /// su cuenta de Banco Sabadell. Es un traspaso interno (no gasto) y se enlaza
 /// con el ingreso correspondiente en Sabadell para no contarlo dos veces.
 ///
-/// [S] SUPOSICIONES pendientes de confirmar:
-///  - Grupo "Banco" con importe positivo = efectivo sacado de Sabadell
-///    (cajero), también traspaso interno.
+/// Confirmado también: "Banco" positivo = retirada de cajero (traspaso
+/// interno). El banco se deduce del cargo que case, en cualquier banco.
+///
+/// [S] SUPOSICIÓN pendiente de confirmar:
 ///  - Grupo "Cash" = gasto en efectivo sin detalle.
 ///
 /// Todo es configurable desde Ajustes.
@@ -18,7 +19,7 @@ pub struct CashRules {
     pub bank_group_names: Vec<String>,
     /// "Banco" negativo se trata como traspaso interno (confirmado).
     pub bank_negative_is_transfer: bool,
-    /// [S] "Banco" positivo (retirada de cajero) se trata como traspaso interno.
+    /// "Banco" positivo (retirada de cajero) se trata como traspaso interno (confirmado).
     pub bank_positive_is_transfer: bool,
     /// Nombres de grupo que significan gasto en efectivo sin detalle.
     pub cash_group_names: Vec<String>,
@@ -26,7 +27,7 @@ pub struct CashRules {
     pub cash_is_expense: bool,
     /// Categoría a la que va "Cash".
     pub cash_category_name: String,
-    /// Texto que identifica la cuenta bancaria destino del efectivo (Sabadell).
+    /// Texto que identifica la cuenta bancaria destino de los ingresos de efectivo (Sabadell).
     pub bank_link_account: String,
     /// Días de margen para enlazar el ingreso en el banco con el movimiento PSD2.
     pub transfer_link_days: i64,

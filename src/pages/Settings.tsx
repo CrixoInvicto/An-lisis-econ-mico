@@ -50,9 +50,9 @@ export default function SettingsPage({ notify, version, changed }: PageProps) {
               <input type="text" value={r.bank_group_names.join(", ")} onChange={(e) => setR({ bank_group_names: list(e.target.value) })} />
             </label>
             <p className="small"><label className="chk"><input type="checkbox" checked={r.bank_negative_is_transfer} onChange={(e) => setR({ bank_negative_is_transfer: e.target.checked })} /> "Banco" negativo = traspaso a la cuenta bancaria, no es gasto</label></p>
-            <p className="small"><label className="chk"><input type="checkbox" checked={r.bank_positive_is_transfer} onChange={(e) => setR({ bank_positive_is_transfer: e.target.checked })} /> "Banco" positivo = retirada de efectivo del banco, no es ingreso <span className="tag review">[S] suposición</span></label></p>
+            <p className="small"><label className="chk"><input type="checkbox" checked={r.bank_positive_is_transfer} onChange={(e) => setR({ bank_positive_is_transfer: e.target.checked })} /> "Banco" positivo = retirada de cajero, no es ingreso (se enlaza con el cargo en cualquier banco)</label></p>
             <div className="form-row">
-              <label className="field">Cuenta destino (enlazar con su abono)<input type="text" value={r.bank_link_account} onChange={(e) => setR({ bank_link_account: e.target.value })} /></label>
+              <label className="field">Cuenta de los ingresos de efectivo<input type="text" value={r.bank_link_account} onChange={(e) => setR({ bank_link_account: e.target.value })} /></label>
               <label className="field">Margen de fechas (días)<input type="number" min={0} max={15} value={r.transfer_link_days} onChange={(e) => setR({ transfer_link_days: Number(e.target.value) })} style={{ width: 90 }} /></label>
             </div>
           </div>

@@ -301,10 +301,9 @@ impl BankConnector for SampleBanks {
                 push(&mut out, id("spo"), 14, -1_099, "SPOTIFY");
             }
             // Ingresos de efectivo que corresponden al grupo "Banco" del Excel.
-            for c in cash_rows(today).iter().filter(|r| r.group == "Banco") {
+            for c in cash_rows(today).iter().filter(|r| r.group == "Banco" && r.amount_cents < 0) {
                 let date = (c.date + Duration::days(1)).min(today);
-                let desc = if c.amount_cents < 0 { "INGRESO EFECTIVO CAJERO" } else { "RETIRADA EFECTIVO CAJERO" };
-                out.push(rt(id("efe"), date, -c.amount_cents, desc));
+                out.push(rt(id("efe"), date, -c.amount_cents, "INGRESO EFECTIVO CAJERO"));
             }
         } else {
             out.push(rt(id("saldo"), months_back(today, 24)[0], 80_000, "Saldo inicial"));
@@ -332,6 +331,10 @@ impl BankConnector for SampleBanks {
                 if let Some(date) = day(m, 20, today) {
                     out.push(rt(id("tras"), date, 30_000, "TRASPASO DESDE SABADELL"));
                 }
+            }
+            // Retiradas de cajero ("Banco" positivo en el Excel) hechas con Santander.
+            for c in cash_rows(today).iter().filter(|r| r.group == "Banco" && r.amount_cents > 0) {
+                out.push(rt(id("caj"), c.date, -c.amount_cents, "RETIRADA EFECTIVO CAJERO"));
             }
         }
         Ok(out)

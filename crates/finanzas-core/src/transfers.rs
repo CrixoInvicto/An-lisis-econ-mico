@@ -4,6 +4,9 @@
 //! Sabadell. Ese ingreso también llega por PSD2 como abono en Sabadell, así
 //! que se enlazan (mismo importe con signo contrario y fecha ± N días) y los
 //! dos quedan como traspaso interno: no cuentan como gasto ni como ingreso.
+//!
+//! "Banco" positivo = retirada de cajero (confirmado). El banco concreto se
+//! deduce del cargo que case, en cualquier cuenta bancaria.
 
 use chrono::Duration;
 use rusqlite::params;
@@ -21,13 +24,13 @@ pub fn relink_all(db: &Db) -> Result<usize> {
     db.conn.execute("UPDATE transactions SET transfer_link_id = NULL", [])?;
 
     let target = normalize(&cash.bank_link_account);
-    let bank_accounts: Vec<i64> = db
-        .accounts()?
-        .into_iter()
-        .filter(|a| a.kind == AccountKind::Bank && normalize(&a.name).contains(&target))
-        .map(|a| a.id)
-        .collect();
-    if bank_accounts.is_empty() {
+    let banks: Vec<_> = db.accounts()?.into_iter().filter(|a| a.kind == AccountKind::Bank).collect();
+    // Ingresos de efectivo: solo en la cuenta configurada (Sabadell).
+    let deposit_accounts: Vec<i64> =
+        banks.iter().filter(|a| normalize(&a.name).contains(&target)).map(|a| a.id).collect();
+    // Retiradas de cajero: en cualquier banco.
+    let withdrawal_accounts: Vec<i64> = banks.iter().map(|a| a.id).collect();
+    if withdrawal_accounts.is_empty() {
         return Ok(0);
     }
 
@@ -42,7 +45,11 @@ pub fn relink_all(db: &Db) -> Result<usize> {
         let date = c.date.unwrap();
         let from = (date - Duration::days(cash.transfer_link_days)).to_string();
         let to = (date + Duration::days(cash.transfer_link_days)).to_string();
-        let placeholders = bank_accounts.iter().map(|id| id.to_string()).collect::<Vec<_>>().join(",");
+        let accounts = if c.amount_cents < 0 { &deposit_accounts } else { &withdrawal_accounts };
+        if accounts.is_empty() {
+            continue;
+        }
+        let placeholders = accounts.iter().map(|id| id.to_string()).collect::<Vec<_>>().join(",");
         let candidates = db.query_transactions(
             &format!(
                 "WHERE t.account_id IN ({placeholders}) AND t.amount_cents = ?1 AND t.date BETWEEN ?2 AND ?3
