@@ -1,4 +1,6 @@
-# Finanzas (app de escritorio para Windows)
+# Analisis-economico
+
+Finanzas: app de escritorio para Windows.
 
 App personal de finanzas: Tauri 2 + React, base de datos SQLite cifrada con SQLCipher, gráficas ECharts en tema oscuro e interfaz en español. Diseño de referencia: documento "App finanzas personales Windows: diseño fase 1".
 
