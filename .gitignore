@@ -1,0 +1,11 @@
+node_modules/
+dist/
+target/
+src-tauri/gen/
+*.db
+*.db-wal
+*.db-shm
+# Nunca subir ficheros con datos reales ni credenciales
+*.xlsx
+*.pem
+.env*

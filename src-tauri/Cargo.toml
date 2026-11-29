@@ -1,0 +1,23 @@
+[package]
+name = "finanzas"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Finanzas personales para Windows"
+
+[lib]
+name = "finanzas_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+finanzas-core = { path = "../crates/finanzas-core" }
+tauri = { version = "2", features = [] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+chrono = { version = "0.4", features = ["serde"] }
+keyring = { version = "3", features = ["windows-native", "apple-native", "linux-native"] }
+getrandom = "0.2"
+hex = "0.4"

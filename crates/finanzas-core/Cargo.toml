@@ -1,0 +1,22 @@
+[package]
+name = "finanzas-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Núcleo de la app de finanzas: base de datos cifrada, importador, categorización y objetivos"
+
+[dependencies]
+rusqlite = { version = "0.32", features = ["bundled-sqlcipher-vendored-openssl", "chrono"] }
+calamine = "0.38"
+rust_xlsxwriter = "0.79"
+chrono = { version = "0.4", features = ["serde"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+hex = "0.4"
+thiserror = "2"
+unicode-normalization = "0.1"
+regex = "1"
+
+[dev-dependencies]
+tempfile = "3"
